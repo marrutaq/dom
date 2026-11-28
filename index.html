@@ -1,0 +1,92 @@
+<!doctype html>
+<html lang="pl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Dom – Józefów</title>
+  <meta name="description" content="Najbliższy wywóz odpadów, wyłączenia prądu i ostrzeżenia pogodowe dla Józefowa">
+  <meta name="theme-color" content="#1f6f4a">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" href="ikony/icon-192.png" type="image/png">
+  <link rel="apple-touch-icon" href="ikony/apple-touch-icon.png">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="Dom">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header class="top">
+    <div>
+      <h1 id="nazwa">Dom</h1>
+      <p id="dzis" class="muted"></p>
+    </div>
+    <button id="btn-ustawienia" class="ikona" aria-label="Ustawienia">⚙️</button>
+  </header>
+
+  <main id="ekran-glowny" hidden>
+    <section class="karta wywoz" id="karta-wywoz" aria-live="polite"></section>
+
+    <section class="karta">
+      <h2>Kolejne wywozy</h2>
+      <ul id="lista-wywozow" class="lista"></ul>
+    </section>
+
+    <section class="karta" id="karta-alerty">
+      <h2>Prąd i ostrzeżenia</h2>
+      <div id="alerty"><p class="muted">Sprawdzam…</p></div>
+    </section>
+
+    <section class="karta" id="karta-pogoda">
+      <h2>Pogoda w Józefowie</h2>
+      <div id="pogoda"><p class="muted">Sprawdzam…</p></div>
+    </section>
+
+    <section class="karta" id="karta-instalacja" hidden>
+      <h2>Dodaj na ekran telefonu</h2>
+      <p id="instrukcja-instalacji"></p>
+      <button id="btn-instaluj" class="przycisk" hidden>Zainstaluj aplikację</button>
+    </section>
+
+    <p class="stopka muted" id="stopka"></p>
+  </main>
+
+  <main id="ekran-ustawien" hidden>
+    <section class="karta">
+      <h2>Ustawienia</h2>
+      <form id="form-ustawien">
+        <label>Nazwa (wyświetlana na górze)
+          <input name="nazwa" maxlength="30" placeholder="Dom">
+        </label>
+        <label>Sektor odbioru odpadów
+          <select name="sektor" required>
+            <option value="">– wybierz –</option>
+            <option value="1">Sektor 1</option>
+            <option value="2">Sektor 2</option>
+            <option value="3">Sektor 3</option>
+            <option value="4">Sektor 4</option>
+            <option value="5">Sektor 5</option>
+          </select>
+        </label>
+        <p class="pomoc">Nie znasz sektora? Sprawdź go w <a href="https://www.jozefow.pl/harmonogram_odpady/?p=1" target="_blank" rel="noopener">wyszukiwarce miasta</a>.</p>
+        <label>Ulica (do alertów o wyłączeniach prądu)
+          <input name="ulica" maxlength="60" placeholder="np. Leśna" autocomplete="off">
+        </label>
+        <label>Numer domu
+          <input name="numer" maxlength="10" placeholder="np. 12a" autocomplete="off">
+        </label>
+        <p class="pomoc">Ustawienia zapisują się tylko w tym telefonie.</p>
+        <button class="przycisk" type="submit">Zapisz</button>
+      </form>
+    </section>
+    <section class="karta">
+      <h2>Powiadomienia dzień przed wywozem</h2>
+      <p>Przypomnienia o 18:00 dzień przed wywozem przychodzą przez darmową aplikację <strong>ntfy</strong>
+        (<a href="https://play.google.com/store/apps/details?id=io.heckel.ntfy" target="_blank" rel="noopener">Android</a>,
+        <a href="https://apps.apple.com/app/ntfy/id1625396347" target="_blank" rel="noopener">iPhone</a>).
+        Zainstaluj ją, dotknij <strong>+</strong> i wpisz nazwę tematu, którą dostałeś od rodziny.</p>
+    </section>
+  </main>
+
+  <script src="app.js"></script>
+</body>
+</html>

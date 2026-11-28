@@ -1,0 +1,32 @@
+# Dom – Józefów 🏠
+
+Prosta aplikacja na telefon dla mieszkańców Józefowa (pow. otwocki):
+
+- 🗑️ **najbliższy wywóz odpadów** dla wybranego sektora (1–5) i lista kolejnych terminów,
+- ⚡ **planowane wyłączenia prądu** (PGE Dystrybucja) dla wpisanej ulicy,
+- ⚠️ **ostrzeżenia IMGW** dla powiatu otwockiego,
+- 🌦️ pogoda na 3 dni i jakość powietrza (Open-Meteo).
+
+Działa w przeglądarce, można ją dodać do ekranu głównego i działa offline. Nie ma kont ani reklam
+i niczego nie śledzi. Ustawienia (sektor, ulica) zapisują się tylko w pamięci telefonu.
+
+## Skąd dane
+
+| Dane | Źródło | Jak często |
+|---|---|---|
+| Harmonogram odpadów | PDF-y „sektor 1–5” z [jozefow.pl](https://www.jozefow.pl/harmonogram_odpady/?p=1) | robot sprawdza co poniedziałek (`harmonogram.json`) |
+| Wyłączenia prądu | publiczne API PGE Dystrybucja | na żywo przy otwarciu |
+| Ostrzeżenia | [IMGW-PIB](https://danepubliczne.imgw.pl/) | na żywo |
+| Pogoda, powietrze | [Open-Meteo](https://open-meteo.com/) | na żywo |
+
+Harmonogram zawsze sprawdzaj też na stronie miasta. Aplikacja nie jest oficjalnym serwisem Urzędu Miasta Józefowa.
+
+## Przypomnienia dzień przed wywozem
+
+Strona sama nie wyśle powiadomienia, kiedy jest zamknięta. Przypomnienia o 18:00 dzień przed wywozem przychodzą przez
+darmową aplikację [ntfy](https://ntfy.sh/). Wysyła je osobny, prywatny automat.
+
+## Szybka konfiguracja linkiem
+
+`https://<adres-aplikacji>/#sektor=3&ulica=Nazwa&numer=12&nazwa=Dom` zapisuje ustawienia w telefonie i usuwa je
+z paska adresu.
