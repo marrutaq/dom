@@ -9,6 +9,11 @@ const FRAKCJE = {
   bio:         { nazwa: "Bio (kuchenne)",                 emoji: "🍂", kolor: "#8b5a2b" },
   zielone:     { nazwa: "Zielone",                        emoji: "🌿", kolor: "#2f855a", opis: "czarne worki" },
   segregowane: { nazwa: "Plastik i metal, papier, szkło", emoji: "♻️", kolor: "#d69e2e" },
+  metale:      { nazwa: "Metale i tworzywa sztuczne",     emoji: "🥫", kolor: "#d69e2e" },
+  papier:      { nazwa: "Papier",                         emoji: "📰", kolor: "#2b6cb0" },
+  szklo:       { nazwa: "Szkło",                          emoji: "🍾", kolor: "#38a169" },
+  popiol:      { nazwa: "Popiół",                         emoji: "🔥", kolor: "#718096" },
+  elektro:     { nazwa: "Elektroodpady",                  emoji: "🔌", kolor: "#c05621" },
   gabaryty:    { nazwa: "Gabaryty i elektronika",         emoji: "🛋️", kolor: "#6b46c1", opis: "wystaw przed posesję" },
   choinki:     { nazwa: "Choinki",                        emoji: "🎄", kolor: "#276749" },
   tekstylia:   { nazwa: "Tekstylia",                      emoji: "👕", kolor: "#9f7aea", opis: "fioletowe worki" },
@@ -34,8 +39,18 @@ function store(klucz, wartosc) {
 
 /* ---------- domy (profile) ---------- */
 function rozbijAdres(adres) {
-  const m = String(adres || "").trim().match(/^(.*?)\s+(\d+\S*)$/);
-  return m ? { ulica: m[1], numer: m[2] } : { ulica: String(adres || "").trim(), numer: "" };
+  const a = String(adres || "").trim();
+  if (/^\d+\S*$/.test(a)) return { ulica: "", numer: a };          // wieś bez ulic: sam numer
+  const m = a.match(/^(.*?)\s+(\d+\S*)$/);
+  return m ? { ulica: m[1], numer: m[2] } : { ulica: a, numer: "" };
+}
+
+/** Ulica i numer domu: zapisane przy dodawaniu (z GUGiK) albo odczytane z adresu (starsze wpisy, linki). */
+function ulicaNumer(dom) {
+  if ("ulica" in dom) return { ulica: dom.ulica || "", numer: dom.numer || "" };
+  const r = rozbijAdres(dom.adres);
+  if (r.ulica && norm(r.ulica) === norm(dom.miejscowosc)) r.ulica = "";  // „Cichy Młyn 1” w miejscowości Cichy Młyn
+  return r;
 }
 
 function b64Dekoduj(s) {
@@ -110,6 +125,14 @@ $("#ekran-glowny").addEventListener("touchend", (e) => {
 let edytowany = null;
 let harmonogramCache = null;
 
+/** Sektor domu: po nazwie wsi (gminy z listą miejscowości w sektorach) albo wybrany ręcznie (Józefów). */
+function sektorDomu(g, dom) {
+  if (!g) return "";
+  const n = norm(dom.miejscowosc);
+  const poWsi = Object.entries(g.sektory || {}).find(([, s]) => (s.miejscowosci || []).some((m) => norm(m) === n));
+  return poWsi ? poWsi[0] : dom.sektor;
+}
+
 function gminaHarmonogramu(h, dom) {
   if (!h) return null;
   return h.gminy?.[dom.teryt] || (dom.teryt === JOZEFOW.teryt && h.sektory ? { nazwa: "Józefów", sektory: h.sektory } : null);
@@ -127,8 +150,8 @@ function pokazUstawienia() {
   $("#ekran-ustawien").hidden = false;
   $("#nazwa").textContent = "Ustawienia";
   $("#lista-domow").innerHTML = domy.length ? domy.map((d) => `
-    <li><span class="d">${esc(d.nazwa)}</span><span class="opis-domu">${esc(d.adres)}, ${esc(d.miejscowosc)}
-      ${d.sektor ? `· sektor ${esc(d.sektor)}` : ""}</span>
+    <li><span class="d">${esc(d.nazwa)}</span><span class="opis-domu">${esc(d.adres)}${norm(d.adres).startsWith(norm(d.miejscowosc)) ? "" : `, ${esc(d.miejscowosc)}`}
+      ${sektorDomu(gminaHarmonogramu(harmonogramCache, d), d) ? `· sektor ${esc(sektorDomu(gminaHarmonogramu(harmonogramCache, d), d))}` : ""}</span>
       <span class="akcje"><button type="button" class="maly" data-edytuj="${esc(d.id)}">Zmień</button>
       <button type="button" class="maly usun" data-usun="${esc(d.id)}" aria-label="Usuń ${esc(d.nazwa)}">Usuń</button></span></li>`).join("")
     : `<li class="muted">Nie masz jeszcze żadnego domu. Dodaj pierwszy.</li>`;
@@ -192,13 +215,19 @@ $("#lista-domow").addEventListener("click", (e) => {
 });
 
 async function geokoduj(adres, miejscowosc) {
-  const url = `${UUG}?request=GetAddress&srid=4326&address=${encodeURIComponent(`${miejscowosc}, ${adres}`)}`;
-  const r = await fetch(url);
-  const j = await r.json();
-  const w = j?.results?.["1"];
-  if (!w) return null;
-  return { teryt: w.teryt, lat: +(+w.y).toFixed(4), lon: +(+w.x).toFixed(4), miejscowosc: w.city || miejscowosc,
-           adres: [w.street, w.number].filter(Boolean).join(" ") || adres };
+  // „Miasto, Ulica 1”; dla wsi bez ulic GUGiK chce „Cichy Młyn 1”
+  const warianty = [`${miejscowosc}, ${adres}`,
+    norm(adres).startsWith(norm(miejscowosc)) ? adres : `${miejscowosc} ${adres}`];
+  for (const q of [...new Set(warianty)]) {
+    const r = await fetch(`${UUG}?request=GetAddress&srid=4326&address=${encodeURIComponent(q)}`);
+    const w = (await r.json())?.results?.["1"];
+    if (w) {
+      return { teryt: w.teryt, simc: w.simc, lat: +(+w.y).toFixed(4), lon: +(+w.x).toFixed(4),
+               miejscowosc: w.city || miejscowosc, ulica: w.street || "", numer: w.number || "",
+               adres: w.street ? `${w.street} ${w.number}` : `${w.city} ${w.number}` };
+    }
+  }
+  return null;
 }
 
 $("#form-domu").addEventListener("submit", async (e) => {
@@ -228,6 +257,8 @@ $("#form-domu").addEventListener("submit", async (e) => {
     lat: geo?.lat ?? edytowany?.lat ?? null,
     lon: geo?.lon ?? edytowany?.lon ?? null,
   };
+  if (geo) Object.assign(dom, { simc: geo.simc, ulica: geo.ulica, numer: geo.numer });
+  else { delete dom.ulica; delete dom.numer; delete dom.simc; }  // bez GUGiK – odczytamy z wpisanego adresu
   const i = domy.findIndex((d) => d.id === dom.id);
   if (i >= 0) domy[i] = dom; else domy.push(dom);
   store("domy", domy);
@@ -267,7 +298,8 @@ const opisDaty = (dataIso) => { const d = zIso(dataIso); return `${DNI[d.getDay(
 function rysujWywozy(dom, h) {
   const karta = $("#karta-wywoz");
   const g = gminaHarmonogramu(h, dom);
-  const s = g?.sektory?.[dom.sektor];
+  const sek = sektorDomu(g, dom);
+  const s = g?.sektory?.[sek];
   $("#karta-lista").hidden = !s;
   $("#stopka").innerHTML = "";
   if (!g) {
@@ -291,7 +323,7 @@ function rysujWywozy(dom, h) {
   const [n, ...reszta] = przyszle;
   const k = kiedy(n.data, teraz);
   karta.innerHTML = `
-    <h2>Najbliższy wywóz · sektor ${esc(dom.sektor)}</h2>
+    <h2>Najbliższy wywóz · sektor ${esc(sek)}</h2>
     <div class="kiedy ${k.dzis ? "dzis" : ""}">${k.tekst}</div>
     <div class="data">${opisDaty(n.data)}</div>
     <div class="frakcje">${n.frakcje.map((f) => {
@@ -299,13 +331,13 @@ function rysujWywozy(dom, h) {
       return `<div class="frakcja" style="--kolor:${x.kolor}"><span class="emoji">${x.emoji}</span>
         <span>${esc(x.nazwa)}${x.opis ? `<small>${esc(x.opis)}</small>` : ""}</span></div>`;
     }).join("")}</div>
-    <p class="wskazowka">Wystaw pojemniki i worki <strong>do 7:00</strong> przed posesję.</p>`;
+    <p class="wskazowka">Wystaw pojemniki i worki przed posesję <strong>${esc(g.wystaw || "do 7:00")}</strong>.</p>`;
   $("#lista-wywozow").innerHTML = reszta.slice(0, 8).map((w) => `
     <li><span class="d">${zIso(w.data).getDate()} ${MIES[zIso(w.data).getMonth()].slice(0, 3)} · ${DNI[zIso(w.data).getDay()].slice(0, 3)}</span>
     <span class="kropki">${w.frakcje.map((f) => `<span class="kropka" style="--kolor:${FRAKCJE[f]?.kolor || "#888"}">${esc(FRAKCJE[f]?.nazwa || f)}</span>`).join("")}</span></li>`).join("");
   const doKonca = Math.round((zIso(s.do) - zIso(dzis)) / 86400000);
-  $("#stopka").innerHTML = `Harmonogram ${esc(g.nazwa)} (sektor ${esc(dom.sektor)}) ważny do ${esc(s.do)} ·
-    <a href="${esc(s.pdf)}" target="_blank" rel="noopener">PDF</a>` + (doKonca < 30 ? ` · <strong>harmonogram wkrótce się kończy</strong>` : "");
+  $("#stopka").innerHTML = `Harmonogram ${esc(g.nazwa)} (sektor ${esc(sek)}) ważny do ${esc(s.do)} ·
+    <a href="${esc(s.pdf)}" target="_blank" rel="noopener">źródło</a>` + (doKonca < 30 ? ` · <strong>harmonogram wkrótce się kończy</strong>` : "");
 }
 
 /* ---------- prąd (PGE) i ostrzeżenia (IMGW) ---------- */
@@ -357,21 +389,24 @@ async function rysujAlerty(dom, czyAktualny) {
   if (!czyAktualny()) return;
   const html = [];
   const teraz = new Date();
-  const { ulica, numer } = rozbijAdres(dom.adres);
+  const { ulica, numer } = ulicaNumer(dom);
   if (pge) {
     const u = norm(ulica);
     const gmina = pge.j.filter((o) => !o.revoked && new Date(o.stopAt.replace(" ", "T")) > teraz &&
       (o.addresses || []).some((a) => wGminie(a, dom)));
-    const nasze = u ? gmina.filter((o) => o.addresses.some((a) => wGminie(a, dom) &&
-      norm(a.teryt?.streetName).startsWith(u) && numerPasuje(a.numbers, numer))) : [];
+    // ulica: dopasowanie po nazwie ulicy; wieś bez ulic: po miejscowości (kod SIMC albo nazwa)
+    const naszAdres = (a) => wGminie(a, dom) && numerPasuje(a.numbers, numer) && (u
+      ? norm(a.teryt?.streetName).startsWith(u)
+      : !a.teryt?.streetName && (dom.simc ? a.teryt?.citySym === dom.simc : norm(a.teryt?.cityName) === norm(dom.miejscowosc)));
+    const nasze = gmina.filter((o) => o.addresses.some(naszAdres));
     for (const o of nasze) {
       const okresy = (o.dateRanges?.length ? o.dateRanges : [{ startAt: o.startAt, stopAt: o.stopAt }])
         .map((r) => `${fmtCzas(r.startAt)}–${r.stopAt.slice(11, 16)}`).join(", ");
-      html.push(`<div class="alert pilne"><strong>⚡ Wyłączenie prądu na Twojej ulicy</strong>
+      html.push(`<div class="alert pilne"><strong>⚡ Wyłączenie prądu ${ulica ? "na Twojej ulicy" : "w Twojej miejscowości"}</strong>
         <p>${esc(okresy)}</p><p class="muted">${esc((o.description || "").slice(0, 300))}</p></div>`);
     }
     const inne = gmina.filter((o) => !nasze.includes(o));
-    if (!nasze.length) html.push(`<div class="alert ok"><strong>⚡ Prąd: brak planowanych wyłączeń na ul. ${esc(ulica)}</strong>
+    if (!nasze.length) html.push(`<div class="alert ok"><strong>⚡ Prąd: brak planowanych wyłączeń ${ulica ? `na ul. ${esc(ulica)}` : `w miejscowości ${esc(dom.miejscowosc)}`}</strong>
       <p class="muted">Dane PGE Dystrybucja. Jeśli dom zasila inny operator, sprawdzaj jego stronę.</p></div>`);
     if (inne.length) html.push(`<details><summary>Inne wyłączenia w gminie (${inne.length})</summary>${inne.map((o) =>
       `<div class="alert"><strong>${esc(fmtCzas(o.startAt))}–${esc(o.stopAt.slice(11, 16))}</strong><p>${esc((o.description || "").slice(0, 250))}</p></div>`).join("")}</details>`);

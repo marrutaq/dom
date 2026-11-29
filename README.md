@@ -1,16 +1,16 @@
-# Dom – Józefów 🏠
+# Dom 🏠
 
-Prosta aplikacja na telefon dla mieszkańców Józefowa (pow. otwocki) – także dla kilku domów naraz:
+Prosta aplikacja na telefon – także dla kilku domów naraz:
 
-- 🗑️ **najbliższy wywóz odpadów** dla wybranego sektora (1–5) i lista kolejnych terminów,
+- 🗑️ **najbliższy wywóz odpadów** i lista kolejnych terminów (Józefów i gmina Świętajno, pow. olecki),
 - ⚡ **planowane wyłączenia prądu** (PGE Dystrybucja) dla wpisanej ulicy,
-- ⚠️ **ostrzeżenia IMGW** dla powiatu otwockiego,
+- ⚠️ **ostrzeżenia IMGW** dla powiatu,
 - 🌦️ pogoda na 3 dni i jakość powietrza (Open-Meteo),
 - 🏠 **kilka domów**: przełączanie przyciskami u góry albo przesunięciem palca w lewo/prawo.
 
 Dom dodajesz w ⚙️ (ulica, numer, miejscowość). Gminę i położenie aplikacja ustala sama przez wyszukiwarkę adresów
-GUGiK. Harmonogram odpadów jest na razie tylko dla Józefowa, w innych miejscowościach działają prąd, ostrzeżenia
-i pogoda.
+GUGiK. W gminie Świętajno sektor ustala się sam po nazwie wsi, w Józefowie wybierasz go z listy. W innych
+miejscowościach działają prąd, ostrzeżenia i pogoda.
 
 Działa w przeglądarce, można ją dodać do ekranu głównego i działa offline. Nie ma kont ani reklam
 i niczego nie śledzi. Ustawienia (sektor, ulica) zapisują się tylko w pamięci telefonu.
@@ -19,12 +19,12 @@ i niczego nie śledzi. Ustawienia (sektor, ulica) zapisują się tylko w pamięc
 
 | Dane | Źródło | Jak często |
 |---|---|---|
-| Harmonogram odpadów | PDF-y „sektor 1–5” z [jozefow.pl](https://www.jozefow.pl/harmonogram_odpady/?p=1) | robot sprawdza co poniedziałek (`harmonogram.json`) |
+| Harmonogram odpadów | Józefów: PDF-y „sektor 1–5” z [jozefow.pl](https://www.jozefow.pl/harmonogram_odpady/?p=1); Świętajno: tabele na [swietajno.pl](https://swietajno.pl/) | robot sprawdza co poniedziałek (`harmonogram.json`) |
 | Wyłączenia prądu | publiczne API PGE Dystrybucja | na żywo przy otwarciu |
 | Ostrzeżenia | [IMGW-PIB](https://danepubliczne.imgw.pl/) | na żywo |
 | Pogoda, powietrze | [Open-Meteo](https://open-meteo.com/) | na żywo |
 
-Harmonogram zawsze sprawdzaj też na stronie miasta. Aplikacja nie jest oficjalnym serwisem Urzędu Miasta Józefowa.
+Harmonogram zawsze sprawdzaj też na stronie gminy. Aplikacja nie jest oficjalnym serwisem żadnego urzędu.
 
 ## Przypomnienia dzień przed wywozem
 
