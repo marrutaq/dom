@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>Dom – Józefów</title>
-  <meta name="description" content="Najbliższy wywóz odpadów, wyłączenia prądu i ostrzeżenia pogodowe dla Józefowa">
+  <meta name="description" content="Najbliższy wywóz odpadów, wyłączenia prądu i ostrzeżenia pogodowe">
   <meta name="theme-color" content="#1f6f4a">
   <link rel="manifest" href="manifest.webmanifest">
   <link rel="icon" href="ikony/icon-192.png" type="image/png">
@@ -20,13 +20,15 @@
       <h1 id="nazwa">Dom</h1>
       <p id="dzis" class="muted"></p>
     </div>
-    <button id="btn-ustawienia" class="ikona" aria-label="Ustawienia">⚙️</button>
+    <button id="btn-ustawienia" class="ikona" aria-label="Ustawienia i lista domów">⚙️</button>
   </header>
+
+  <nav id="przelacznik" class="przelacznik" aria-label="Wybierz dom" hidden></nav>
 
   <main id="ekran-glowny" hidden>
     <section class="karta wywoz" id="karta-wywoz" aria-live="polite"></section>
 
-    <section class="karta">
+    <section class="karta" id="karta-lista">
       <h2>Kolejne wywozy</h2>
       <ul id="lista-wywozow" class="lista"></ul>
     </section>
@@ -37,7 +39,7 @@
     </section>
 
     <section class="karta" id="karta-pogoda">
-      <h2>Pogoda w Józefowie</h2>
+      <h2 id="pogoda-tytul">Pogoda</h2>
       <div id="pogoda"><p class="muted">Sprawdzam…</p></div>
     </section>
 
@@ -51,40 +53,46 @@
   </main>
 
   <main id="ekran-ustawien" hidden>
-    <section class="karta">
-      <h2>Ustawienia</h2>
-      <form id="form-ustawien">
-        <label>Nazwa (wyświetlana na górze)
-          <input name="nazwa" maxlength="30" placeholder="Dom">
+    <section class="karta" id="karta-domy">
+      <h2>Moje domy</h2>
+      <ul id="lista-domow" class="lista domy"></ul>
+      <button id="btn-dodaj" class="przycisk drugi" type="button">＋ Dodaj dom</button>
+    </section>
+
+    <section class="karta" id="karta-formularz" hidden>
+      <h2 id="formularz-tytul">Dom</h2>
+      <form id="form-domu">
+        <label>Nazwa (na przycisku u góry)
+          <input name="nazwa" maxlength="24" placeholder="np. Dom, Działka, Mieszkanie" required>
         </label>
-        <label>Sektor odbioru odpadów
-          <select name="sektor" required>
-            <option value="">– wybierz –</option>
-            <option value="1">Sektor 1</option>
-            <option value="2">Sektor 2</option>
-            <option value="3">Sektor 3</option>
-            <option value="4">Sektor 4</option>
-            <option value="5">Sektor 5</option>
-          </select>
+        <label>Ulica i numer
+          <input name="adres" maxlength="80" placeholder="np. Leśna 12a" autocomplete="off" required>
         </label>
-        <p class="pomoc">Nie znasz sektora? Sprawdź go w <a href="https://www.jozefow.pl/harmonogram_odpady/?p=1" target="_blank" rel="noopener">wyszukiwarce miasta</a>.</p>
-        <label>Ulica (do alertów o wyłączeniach prądu)
-          <input name="ulica" maxlength="60" placeholder="np. Leśna" autocomplete="off">
+        <label>Miejscowość
+          <input name="miejscowosc" maxlength="60" placeholder="np. Józefów" autocomplete="off" required>
         </label>
-        <label>Numer domu
-          <input name="numer" maxlength="10" placeholder="np. 12a" autocomplete="off">
-        </label>
-        <p class="pomoc">Ustawienia zapisują się tylko w tym telefonie.</p>
-        <button class="przycisk" type="submit">Zapisz</button>
+        <div id="pole-sektor" hidden>
+          <label>Sektor odbioru odpadów
+            <select name="sektor"></select>
+          </label>
+          <p class="pomoc">Nie znasz sektora? Sprawdź go w <a id="link-sektor" href="#" target="_blank" rel="noopener">wyszukiwarce miasta</a>.</p>
+        </div>
+        <p class="pomoc" id="info-gmina"></p>
+        <p class="blad" id="blad-formularza" role="alert" hidden></p>
+        <button class="przycisk" type="submit" id="btn-zapisz">Zapisz</button>
+        <button class="przycisk drugi" type="button" id="btn-anuluj">Anuluj</button>
       </form>
     </section>
+
     <section class="karta">
       <h2>Powiadomienia dzień przed wywozem</h2>
       <p>Przypomnienia o 18:00 dzień przed wywozem przychodzą przez darmową aplikację <strong>ntfy</strong>
         (<a href="https://play.google.com/store/apps/details?id=io.heckel.ntfy" target="_blank" rel="noopener">Android</a>,
         <a href="https://apps.apple.com/app/ntfy/id1625396347" target="_blank" rel="noopener">iPhone</a>).
         Zainstaluj ją, dotknij <strong>+</strong> i wpisz nazwę tematu, którą dostałeś od rodziny.</p>
+      <p class="pomoc">Domy i ustawienia zapisują się tylko w tym telefonie.</p>
     </section>
+    <button id="btn-gotowe" class="przycisk" type="button">Gotowe</button>
   </main>
 
   <script src="app.js"></script>

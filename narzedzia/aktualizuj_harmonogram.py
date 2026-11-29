@@ -116,14 +116,17 @@ def main(cel: Path) -> int:
     if len(najlepsze) < 5:
         print(f"Znaleziono tylko sektory {sorted(najlepsze)} – nie nadpisuję pliku", file=sys.stderr)
         return 1
+    sektory = {k: {"do": v[0][0], "pdf": v[2], "daty": v[1]} for k, v in sorted(najlepsze.items())}
     dane = {
         "zaktualizowano": datetime.now(timezone.utc).isoformat(timespec="minutes"),
-        "zrodlo": "https://www.jozefow.pl/harmonogram_odpady/?p=1",
-        "sektory": {k: {"do": v[0][0], "pdf": v[2], "daty": v[1]} for k, v in sorted(najlepsze.items())},
+        # gminy obsługiwane przez aplikację (TERYT gminy -> harmonogram). Kolejne gminy dopisuje się tutaj.
+        "gminy": {"141701": {"nazwa": "Józefów", "wyszukiwarka": "https://www.jozefow.pl/harmonogram_odpady/?p=1",
+                             "sektory": sektory}},
+        "sektory": sektory,  # zgodność ze starszą wersją aplikacji (tylko Józefów)
     }
     nowy = json.dumps(dane, ensure_ascii=False, indent=1)
     stary = cel.read_text(encoding="utf-8") if cel.exists() else ""
-    if stary and json.loads(stary)["sektory"] == dane["sektory"]:
+    if stary and json.loads(stary).get("gminy") == dane["gminy"]:
         print("Harmonogram bez zmian")
         return 0
     cel.write_text(nowy, encoding="utf-8")

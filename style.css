@@ -29,6 +29,7 @@
   }
 }
 * { box-sizing: border-box; }
+[hidden] { display: none !important; }
 html { -webkit-text-size-adjust: 100%; }
 body {
   margin: 0;
@@ -97,3 +98,31 @@ input, select {
 @media (prefers-color-scheme: dark) { .przycisk { color: #0d1a13; } }
 .pomoc { font-size: .9rem; color: var(--muted); margin: -6px 0 14px; }
 .stopka { font-size: .85rem; text-align: center; margin-top: 8px; }
+
+/* przełącznik domów */
+.przelacznik {
+  display: flex; gap: 8px; overflow-x: auto; margin: 0 -16px 14px; padding: 2px 16px 4px;
+  scrollbar-width: none; -webkit-overflow-scrolling: touch;
+}
+.przelacznik::-webkit-scrollbar { display: none; }
+.pigulka {
+  flex: 0 0 auto; font: inherit; font-weight: 700; font-size: 1.05rem;
+  padding: 10px 20px; min-height: 48px; border-radius: 999px; cursor: pointer;
+  border: 2px solid var(--akcent); background: var(--karta); color: var(--akcent);
+}
+.pigulka.aktywna { background: var(--akcent); color: #fff; }
+@media (prefers-color-scheme: dark) { .pigulka.aktywna { color: #0d1a13; } }
+
+/* lista domów w ustawieniach */
+.domy li { flex-wrap: wrap; align-items: center; }
+.domy .d { min-width: 0; }
+.opis-domu { flex: 1 1 60%; color: var(--muted); font-size: .95rem; }
+.akcje { display: flex; gap: 8px; margin-left: auto; }
+.maly {
+  font: inherit; font-size: .95rem; font-weight: 600; padding: 8px 14px; min-height: 44px;
+  border-radius: 10px; border: 1px solid var(--ramka); background: var(--tlo); color: var(--tekst); cursor: pointer;
+}
+.maly.usun { color: var(--pilne); }
+.przycisk.drugi { background: transparent; color: var(--akcent); border: 2px solid var(--akcent); margin-top: 10px; }
+.blad { color: var(--pilne); font-weight: 600; margin: 0 0 12px; }
+#btn-gotowe { margin-bottom: 14px; }
