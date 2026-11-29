@@ -215,12 +215,19 @@ $("#lista-domow").addEventListener("click", (e) => {
 });
 
 async function geokoduj(adres, miejscowosc) {
-  // „Miasto, Ulica 1”; dla wsi bez ulic GUGiK chce „Cichy Młyn 1”
-  const warianty = [`${miejscowosc}, ${adres}`,
-    norm(adres).startsWith(norm(miejscowosc)) ? adres : `${miejscowosc} ${adres}`];
-  for (const q of [...new Set(warianty)]) {
+  // „Miasto, Ulica 1”; dla wsi bez ulic GUGiK chce „Cichy Młyn 1”. Ostatnia próba to sam adres (zapis pocztowy
+  // „Cichy Młyn 1” + „Świętajno”) – przyjmujemy ją tylko, gdy wynik leży we wpisanej miejscowości lub gminie.
+  const m = norm(miejscowosc);
+  const wGminie = (w) => norm(w.city) === m || (w.jednostka || "").replace(/[{}]/g, "").split(",").some((j) => norm(j) === m);
+  const warianty = [[`${miejscowosc}, ${adres}`, false],
+    [norm(adres).startsWith(m) ? adres : `${miejscowosc} ${adres}`, false], [adres, true]];
+  const zapytane = new Set();
+  for (const [q, sprawdzGmine] of warianty) {
+    if (zapytane.has(q)) continue;
+    zapytane.add(q);
     const r = await fetch(`${UUG}?request=GetAddress&srid=4326&address=${encodeURIComponent(q)}`);
-    const w = (await r.json())?.results?.["1"];
+    const wyniki = Object.values((await r.json())?.results || {});
+    const w = sprawdzGmine ? wyniki.find(wGminie) : wyniki[0];
     if (w) {
       return { teryt: w.teryt, simc: w.simc, lat: +(+w.y).toFixed(4), lon: +(+w.x).toFixed(4),
                miejscowosc: w.city || miejscowosc, ulica: w.street || "", numer: w.number || "",

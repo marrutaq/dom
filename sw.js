@@ -1,5 +1,5 @@
 /* Service worker: aplikacja działa offline (pliki aplikacji i ostatni harmonogram z pamięci telefonu). */
-const CACHE = "dom-v4";
+const CACHE = "dom-v5";
 const PLIKI = ["./", "index.html", "style.css", "app.js", "manifest.webmanifest", "harmonogram.json",
                "ikony/icon-192.png", "ikony/icon-512.png", "ikony/apple-touch-icon.png"];
 
